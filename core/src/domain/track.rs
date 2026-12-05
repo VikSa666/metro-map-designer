@@ -1,4 +1,4 @@
-use crate::SvgIntPoint;
+use crate::SvgPoint;
 
 use super::NetworkNodeId;
 
@@ -43,7 +43,7 @@ pub struct Track {
     id: TrackId,
     origin: NetworkNodeId,
     destination: NetworkNodeId,
-    geometry: Vec<SvgIntPoint>,
+    geometry: Vec<SvgPoint>,
 }
 
 impl Track {
@@ -51,7 +51,7 @@ impl Track {
         id: &str,
         origin: NetworkNodeId,
         destination: NetworkNodeId,
-        geometry: Vec<SvgIntPoint>,
+        geometry: Vec<SvgPoint>,
     ) -> Self {
         Self {
             id: TrackId::new(id),
@@ -73,7 +73,7 @@ impl Track {
         &self.destination
     }
 
-    pub fn geometry(&self) -> &Vec<SvgIntPoint> {
+    pub fn geometry(&self) -> &Vec<SvgPoint> {
         &self.geometry
     }
 }

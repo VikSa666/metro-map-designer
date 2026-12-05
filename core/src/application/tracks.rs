@@ -1,7 +1,7 @@
 use crate::{
     domain::{MetroMap, NetworkNodeId, Track},
     errors::CustomError,
-    SvgIntPoint,
+    SvgPoint,
 };
 
 impl MetroMap {
@@ -10,7 +10,7 @@ impl MetroMap {
         id: &str,
         origin: &str,
         destination: &str,
-        geometry: Vec<SvgIntPoint>,
+        geometry: Vec<SvgPoint>,
     ) -> Result<(), CustomError> {
         let origin_node_id = NetworkNodeId::from(origin);
         if !self.node_exists(&origin_node_id) {

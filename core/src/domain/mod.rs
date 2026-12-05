@@ -133,7 +133,7 @@ impl MetroMap {
         self.tracks().iter().find(|track| track.id() == track_id)
     }
 
-    pub fn push_station(&mut self, svg_coordinates: SvgIntPoint, station: Station) {
+    pub fn push_station(&mut self, svg_coordinates: SvgPoint, station: Station) {
         let node = NetworkNode::new(Node::Station(station), svg_coordinates);
         self.nodes.push(node)
     }
@@ -148,27 +148,27 @@ impl MetroMap {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct SvgIntPoint {
-    x: i32,
-    y: i32,
+pub struct SvgPoint {
+    x: f32,
+    y: f32,
 }
 
-impl SvgIntPoint {
-    pub fn new(x: i32, y: i32) -> Self {
+impl SvgPoint {
+    pub fn new(x: f32, y: f32) -> Self {
         Self { x, y }
     }
 
-    pub fn x(&self) -> &i32 {
+    pub fn x(&self) -> &f32 {
         &self.x
     }
 
-    pub fn y(&self) -> &i32 {
+    pub fn y(&self) -> &f32 {
         &self.y
     }
 }
 
-impl From<(i32, i32)> for SvgIntPoint {
-    fn from(value: (i32, i32)) -> Self {
+impl From<(f32, f32)> for SvgPoint {
+    fn from(value: (f32, f32)) -> Self {
         Self {
             x: value.0,
             y: value.1,

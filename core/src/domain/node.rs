@@ -1,15 +1,15 @@
-use crate::{SvgIntPoint, domain::Station};
+use crate::{domain::Station, SvgPoint};
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct NetworkNode {
     id: NetworkNodeId,
     node: Node,
     #[serde(rename(serialize = "SvgCoordinates", deserialize = "svg_coordinates"))]
-    svg_coordinates: SvgIntPoint,
+    svg_coordinates: SvgPoint,
 }
 
 impl NetworkNode {
-    pub fn new(node: Node, svg_coordinates: SvgIntPoint) -> Self {
+    pub fn new(node: Node, svg_coordinates: SvgPoint) -> Self {
         Self {
             id: NetworkNodeId::new(),
             node,
@@ -29,11 +29,11 @@ impl NetworkNode {
         self.node.station()
     }
 
-    pub fn x(&self) -> i32 {
+    pub fn x(&self) -> f32 {
         self.svg_coordinates.x
     }
 
-    pub fn y(&self) -> i32 {
+    pub fn y(&self) -> f32 {
         self.svg_coordinates.y
     }
 }
