@@ -147,7 +147,7 @@ impl MetroMap {
     }
 }
 
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub struct SvgPoint {
     x: f32,
     y: f32,

@@ -134,6 +134,7 @@ fn main() -> io::Result<()> {
                         let svg_options = SvgOptions {
                             width: None,
                             padding: None,
+                            corner_radius: Some(64.),
                         };
                         let svg = draw_map(&metro_map, &svg_options)
                             .map_err(|err| io::Error::other(err))?;
@@ -158,8 +159,8 @@ fn main() -> io::Result<()> {
 }
 
 fn add_station(metro_map: &mut MetroMap, name: &str, svg_x: &str, svg_y: &str) -> io::Result<()> {
-    let x = str::parse::<i32>(svg_x).map_err(|err| io::Error::other(err))?;
-    let y = str::parse::<i32>(svg_y).map_err(|err| io::Error::other(err))?;
+    let x = str::parse::<f32>(svg_x).map_err(|err| io::Error::other(err))?;
+    let y = str::parse::<f32>(svg_y).map_err(|err| io::Error::other(err))?;
     metro_map.create_station(name, SvgPoint::from((x, y)), None)?;
     println!("Successfully created station '{name}'.");
     Ok(())

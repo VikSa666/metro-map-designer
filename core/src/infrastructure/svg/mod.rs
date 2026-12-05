@@ -3,6 +3,7 @@ use std::fmt::Write;
 
 use wasm_bindgen::prelude::wasm_bindgen;
 
+pub(crate) mod bezier;
 pub(crate) mod path;
 
 use self::path::PathCommand;
@@ -18,12 +19,18 @@ pub const DEFAULT_WIDTH: f32 = 2400.;
 pub const DEFAULT_PADDING: f32 = 20.;
 const TRACK_STROKE_WIDTH: f32 = 6.;
 const TRACK_LANE_SPACING: f32 = TRACK_STROKE_WIDTH * 1.1;
+const DEFAULT_CORNER_RADIUS: f32 = 64.;
 
 #[wasm_bindgen]
 #[derive(Default)]
 pub struct SvgOptions {
     pub width: Option<f32>,
     pub padding: Option<f32>,
+    /// Curvature radius of the corners used to compute Bézier curve in SVG (using `Q` command).
+    ///
+    /// # Default
+    /// Defaults to 64
+    pub corner_radius: Option<f32>,
     // TODO: More needed in the future
 }
 
@@ -159,7 +166,7 @@ impl MetroMap {
             viewport.width, viewport.height
         )?;
 
-        self.draw_tracks(&mut svg, &viewport)?;
+        self.draw_tracks(&mut svg, &viewport, options)?;
         for node in self.nodes() {
             self.draw_node(&mut svg, &viewport, node)?;
         }
@@ -195,6 +202,7 @@ impl MetroMap {
         track: &Track,
         viewport: &SvgViewport,
         line_ids: &HashSet<&LineId>,
+        options: &SvgOptions,
     ) -> Result<(), CustomError> {
         let mut points = Vec::new();
         let node_from = self.node_by_id(track.origin())?;
@@ -219,16 +227,17 @@ impl MetroMap {
                 })?;
             let offset = (index as f32 - (line_ids.len() - 1) as f32 / 2.) * TRACK_LANE_SPACING;
             let lane_points = offset_polyline(&points, offset);
-            let commands = lane_points
+            let lane_points = lane_points
                 .into_iter()
-                .enumerate()
-                .map(|(point_index, (x, y))| match point_index {
-                    0 => PathCommand::MoveTo(SvgPoint::from((x, y))),
-                    _ => PathCommand::LineTo(SvgPoint::from((x, y))),
-                });
+                .map(|(x, y)| SvgPoint::from((x, y)))
+                .collect::<Vec<_>>();
+            let commands = bezier::rounded_polyline(
+                &lane_points,
+                options.corner_radius.unwrap_or(DEFAULT_CORNER_RADIUS),
+            );
             let mut path = String::new();
 
-            for (index, command) in commands.enumerate() {
+            for (index, command) in commands.into_iter().enumerate() {
                 if index > 0 {
                     path.push(' ');
                 }
@@ -245,12 +254,17 @@ impl MetroMap {
         Ok(())
     }
 
-    fn draw_tracks(&self, svg: &mut String, viewport: &SvgViewport) -> Result<(), CustomError> {
+    fn draw_tracks(
+        &self,
+        svg: &mut String,
+        viewport: &SvgViewport,
+        options: &SvgOptions,
+    ) -> Result<(), CustomError> {
         let track_line_index = self.build_track_line_index();
         for track in self.tracks() {
             let lines = track_line_index.get(track.id());
             if let Some(lines) = lines {
-                self.draw_track(svg, &track, viewport, lines)?;
+                self.draw_track(svg, &track, viewport, lines, options)?;
             }
         }
         Ok(())
@@ -413,6 +427,7 @@ mod tests {
             .to_svg(&SvgOptions {
                 width: Some(200.),
                 padding: Some(20.),
+                ..Default::default()
             })
             .unwrap_or_else(|error| panic!("{error}"))
             .svg;
@@ -452,6 +467,7 @@ mod tests {
             .to_svg(&SvgOptions {
                 width: Some(200.),
                 padding: Some(20.),
+                ..Default::default()
             })
             .unwrap_or_else(|error| panic!("{error}"))
             .svg;
@@ -483,6 +499,7 @@ mod tests {
             .to_svg(&SvgOptions {
                 width: Some(200.),
                 padding: Some(20.),
+                ..Default::default()
             })
             .unwrap_or_else(|error| panic!("{error}"))
             .svg;
