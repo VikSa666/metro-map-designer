@@ -3,11 +3,15 @@ use std::fmt::Write;
 
 use wasm_bindgen::prelude::wasm_bindgen;
 
+pub(crate) mod path;
+
+use self::path::PathCommand;
 use crate::domain::NetworkNode;
+use crate::SvgPoint;
 use crate::{
-    MetroMap,
     domain::{LineId, Track, TrackId},
     errors::CustomError,
+    MetroMap,
 };
 
 pub const DEFAULT_WIDTH: f32 = 2400.;
@@ -16,6 +20,7 @@ const TRACK_STROKE_WIDTH: f32 = 6.;
 const TRACK_LANE_SPACING: f32 = TRACK_STROKE_WIDTH * 1.1;
 
 #[wasm_bindgen]
+#[derive(Default)]
 pub struct SvgOptions {
     pub width: Option<f32>,
     pub padding: Option<f32>,
@@ -214,14 +219,20 @@ impl MetroMap {
                 })?;
             let offset = (index as f32 - (line_ids.len() - 1) as f32 / 2.) * TRACK_LANE_SPACING;
             let lane_points = offset_polyline(&points, offset);
+            let commands = lane_points
+                .into_iter()
+                .enumerate()
+                .map(|(point_index, (x, y))| match point_index {
+                    0 => PathCommand::MoveTo(SvgPoint::from((x, y))),
+                    _ => PathCommand::LineTo(SvgPoint::from((x, y))),
+                });
             let mut path = String::new();
 
-            for (point_index, (x, y)) in lane_points.into_iter().enumerate() {
-                if point_index == 0 {
-                    write!(path, "M {x} {y}")?;
-                } else {
-                    write!(path, " L {x} {y}")?;
+            for (index, command) in commands.enumerate() {
+                if index > 0 {
+                    path.push(' ');
                 }
+                write!(path, "{command}")?;
             }
 
             writeln!(
@@ -373,8 +384,8 @@ mod tests {
 
     #[test]
     fn shared_track_is_drawn_as_separate_colored_parallel_paths() {
-        let origin = NetworkNode::new(Node::Edge, (0, 0).into());
-        let destination = NetworkNode::new(Node::Edge, (100, 100).into());
+        let origin = NetworkNode::new(Node::Edge, (0., 0.).into());
+        let destination = NetworkNode::new(Node::Edge, (100., 100.).into());
         let track_id = TrackId::from("track-1");
         let route = || {
             Route::new(
@@ -421,8 +432,8 @@ mod tests {
 
     #[test]
     fn geometry_outside_station_bounds_is_kept_inside_the_viewport() {
-        let origin = NetworkNode::new(Node::Edge, (0, 0).into());
-        let destination = NetworkNode::new(Node::Edge, (100, 100).into());
+        let origin = NetworkNode::new(Node::Edge, (0., 0.).into());
+        let destination = NetworkNode::new(Node::Edge, (100., 100.).into());
         let track_id = TrackId::from("track-1");
         let route = Route::new("route-1".to_string(), None, BTreeSet::from([track_id]));
         let metro_map = MetroMap::new(
@@ -433,7 +444,7 @@ mod tests {
                 "track-1",
                 origin.id().clone(),
                 destination.id().clone(),
-                vec![(50, -50).into()],
+                vec![(50., -50.).into()],
             )],
         );
 
@@ -450,9 +461,9 @@ mod tests {
 
     #[test]
     fn shared_axis_aligned_tracks_have_visible_lane_spacing() {
-        let first = NetworkNode::new(Node::Edge, (0, 0).into());
-        let corner = NetworkNode::new(Node::Edge, (100, 0).into());
-        let last = NetworkNode::new(Node::Edge, (100, 100).into());
+        let first = NetworkNode::new(Node::Edge, (0., 0.).into());
+        let corner = NetworkNode::new(Node::Edge, (100., 0.).into());
+        let last = NetworkNode::new(Node::Edge, (100., 100.).into());
         let track_ids = BTreeSet::from([TrackId::from("track-1"), TrackId::from("track-2")]);
         let route = || Route::new("route-1".to_string(), None, track_ids.clone());
         let metro_map = MetroMap::new(
