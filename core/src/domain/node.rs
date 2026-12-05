@@ -30,11 +30,11 @@ impl NetworkNode {
     }
 
     pub fn x(&self) -> f32 {
-        self.svg_coordinates.x
+        *self.svg_coordinates.x()
     }
 
     pub fn y(&self) -> f32 {
-        self.svg_coordinates.y
+        *self.svg_coordinates.y()
     }
 }
 

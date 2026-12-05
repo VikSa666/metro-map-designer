@@ -34,6 +34,10 @@ pub struct SvgOptions {
     // TODO: More needed in the future
 }
 
+pub enum Primitive {
+    Path(Vec<PathCommand>),
+}
+
 #[wasm_bindgen]
 #[allow(unused)]
 pub struct SvgMetroMap {
@@ -472,7 +476,7 @@ mod tests {
             .unwrap_or_else(|error| panic!("{error}"))
             .svg;
 
-        assert!(svg.contains("L 100 30"));
+        assert!(svg.contains("Q 100 30 117.88854 83.665634"));
     }
 
     #[test]

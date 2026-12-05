@@ -63,3 +63,109 @@ pub(super) fn rounded_polyline(points: &[SvgPoint], radius: f32) -> Vec<PathComm
     commands.push(PathCommand::LineTo(*points.last().unwrap()));
     commands
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_point(actual: SvgPoint, expected_x: f32, expected_y: f32) {
+        assert!((actual.x() - expected_x).abs() < 1e-5);
+        assert!((actual.y() - expected_y).abs() < 1e-5);
+    }
+
+    #[test]
+    fn empty_polyline_has_no_commands() {
+        assert!(rounded_polyline(&[], 10.0).is_empty());
+    }
+
+    #[test]
+    fn non_positive_radius_or_short_polyline_uses_lines() {
+        let points = [
+            SvgPoint::new(0.0, 0.0),
+            SvgPoint::new(10.0, 0.0),
+            SvgPoint::new(20.0, 0.0),
+        ];
+
+        let commands = rounded_polyline(&points, 0.0);
+
+        assert_eq!(commands.len(), 3);
+        assert!(matches!(commands[0], PathCommand::MoveTo(_)));
+        assert!(matches!(commands[1], PathCommand::LineTo(_)));
+        assert!(matches!(commands[2], PathCommand::LineTo(_)));
+
+        let short = [SvgPoint::new(0.0, 0.0), SvgPoint::new(10.0, 0.0)];
+        assert_eq!(rounded_polyline(&short, 10.0).len(), 2);
+    }
+
+    #[test]
+    fn straight_polyline_is_not_curved() {
+        let points = [
+            SvgPoint::new(0.0, 0.0),
+            SvgPoint::new(10.0, 0.0),
+            SvgPoint::new(20.0, 0.0),
+        ];
+
+        let commands = rounded_polyline(&points, 10.0);
+
+        assert_eq!(commands.len(), 3);
+        assert!(matches!(commands[0], PathCommand::MoveTo(_)));
+        assert!(
+            matches!(commands[1], PathCommand::LineTo(point) if point == SvgPoint::new(10.0, 0.0))
+        );
+        assert!(
+            matches!(commands[2], PathCommand::LineTo(point) if point == SvgPoint::new(20.0, 0.0))
+        );
+    }
+
+    #[test]
+    fn right_angle_is_replaced_by_quadratic_curve() {
+        let points = [
+            SvgPoint::new(0.0, 0.0),
+            SvgPoint::new(10.0, 0.0),
+            SvgPoint::new(10.0, 10.0),
+        ];
+
+        let commands = rounded_polyline(&points, 10.0);
+
+        assert_eq!(commands.len(), 4);
+        assert!(matches!(commands[0], PathCommand::MoveTo(_)));
+
+        match &commands[1] {
+            PathCommand::LineTo(point) => assert_point(*point, 5.0, 0.0),
+            other => panic!("expected line entry, got {}", other),
+        }
+
+        match &commands[2] {
+            PathCommand::QuadraticTo { control, end } => {
+                assert_point(*control, 10.0, 0.0);
+                assert_point(*end, 10.0, 5.0);
+            }
+            other => panic!("expected quadratic curve, got {}", other),
+        }
+
+        assert!(
+            matches!(&commands[3], PathCommand::LineTo(point) if *point.x() == 10.0 && *point.y() == 10.0)
+        );
+    }
+
+    #[test]
+    fn radius_is_limited_by_adjacent_segment_lengths() {
+        let points = [
+            SvgPoint::new(0.0, 0.0),
+            SvgPoint::new(2.0, 0.0),
+            SvgPoint::new(2.0, 10.0),
+        ];
+
+        let commands = rounded_polyline(&points, 10.0);
+
+        match &commands[1] {
+            PathCommand::LineTo(point) => assert_point(*point, 1.0, 0.0),
+            other => panic!("expected limited line entry, got {}", other),
+        }
+
+        match &commands[2] {
+            PathCommand::QuadraticTo { end, .. } => assert_point(*end, 2.0, 1.0),
+            other => panic!("expected limited quadratic curve, got {}", other),
+        }
+    }
+}

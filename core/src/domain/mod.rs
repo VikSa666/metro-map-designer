@@ -8,6 +8,9 @@ mod track;
 pub use track::*;
 mod node;
 pub use node::*;
+mod point;
+pub use point::*;
+
 use wasm_bindgen::prelude::wasm_bindgen;
 
 use crate::errors::CustomError;
@@ -144,34 +147,5 @@ impl MetroMap {
 
     pub fn push_track(&mut self, track: Track) {
         self.tracks.push(track)
-    }
-}
-
-#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
-pub struct SvgPoint {
-    x: f32,
-    y: f32,
-}
-
-impl SvgPoint {
-    pub fn new(x: f32, y: f32) -> Self {
-        Self { x, y }
-    }
-
-    pub fn x(&self) -> &f32 {
-        &self.x
-    }
-
-    pub fn y(&self) -> &f32 {
-        &self.y
-    }
-}
-
-impl From<(f32, f32)> for SvgPoint {
-    fn from(value: (f32, f32)) -> Self {
-        Self {
-            x: value.0,
-            y: value.1,
-        }
     }
 }
