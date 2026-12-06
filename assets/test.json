@@ -176,12 +176,7 @@
         {
           "id": "blue-main",
           "name": "Harbor - University",
-          "tracks": [
-            "track-1",
-            "track-2",
-            "track-3",
-            "track-4"
-          ]
+          "tracks": ["track-1", "track-2", "track-3", "track-4"]
         }
       ]
     },
@@ -193,13 +188,7 @@
         {
           "id": "red-main",
           "name": "North Park - Stadium",
-          "tracks": [
-            "track-8",
-            "track-7",
-            "track-3",
-            "track-5",
-            "track-6"
-          ]
+          "tracks": ["track-8", "track-7", "track-3", "track-5", "track-6"]
         }
       ]
     },
@@ -211,23 +200,12 @@
         {
           "id": "green-main",
           "name": "East Gardens - Airport",
-          "tracks": [
-            "track-10",
-            "track-9",
-            "track-5",
-            "track-6"
-          ]
+          "tracks": ["track-10", "track-9", "track-5", "track-6"]
         },
         {
           "id": "green-north",
           "name": "East Gardens - North Park",
-          "tracks": [
-            "track-10",
-            "track-9",
-            "track-3",
-            "track-7",
-            "track-8"
-          ]
+          "tracks": ["track-10", "track-9", "track-3", "track-7", "track-8"]
         }
       ]
     },
@@ -305,7 +283,16 @@
       "id": "track-6",
       "origin": "node-8",
       "destination": "node-10",
-      "geometry": []
+      "geometry": [
+        {
+          "x": 480,
+          "y": 400
+        },
+        {
+          "x": 640,
+          "y": 400
+        }
+      ]
     },
     {
       "id": "track-7",
